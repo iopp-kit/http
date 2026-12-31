@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-/// Blueprint bulkhead / observability label for outbound traffic.
+/// Blueprint interaction direction for a client operation (pull in, push out, …).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TransferDirection {

@@ -1,8 +1,17 @@
-//! Outbound HTTP client factory and request execution (bundled session profile).
+//! Outbound HTTP client: operations, list pagination, factory, and request execution.
 
 mod auth;
+pub mod operation;
+pub mod pagination;
+mod settings;
 
 pub use auth::{BearerTokenAuth, RefreshableAuth, SingleFlightRefresh};
+pub use operation::TransferDirection;
+pub use pagination::{
+    CursorPaginator, LinkHeaderPaginator, OffsetPaginator, PageTokenPaginator, PaginatedListConfig,
+    PaginationStrategy,
+};
+pub use settings::BaseIntegrationSettings;
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -14,9 +23,8 @@ use serde_json::Value;
 
 use crate::transport::{
     classify_response_with_hooks, local_rate_limited_error, provider_rate_limited_error,
-    BaseIntegrationSettings, CircuitState, ClassifyInput, IntegrationError, IntegrationErrorKind,
-    RateLimitBucket, ResponseClassifier, RetryPolicy, RouteIntervalLimiter, TransportSettings,
-    TrustStore, WriteGate,
+    CircuitState, ClassifyInput, IntegrationError, IntegrationErrorKind, RateLimitBucket,
+    ResponseClassifier, RetryPolicy, RouteIntervalLimiter, TransportSettings, TrustStore, WriteGate,
 };
 use crate::transport::evaluate_retry;
 

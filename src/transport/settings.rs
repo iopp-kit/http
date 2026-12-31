@@ -1,7 +1,5 @@
 use serde::{Deserialize, Serialize};
 
-use super::direction::TransferDirection;
-
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum TrustStore {
@@ -83,22 +81,4 @@ impl Default for RetryPolicySettings {
             max_elapsed_s: default_max_elapsed(),
         }
     }
-}
-
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct BaseIntegrationSettings {
-    #[serde(default)]
-    pub transport: TransportSettings,
-    #[serde(default)]
-    pub retry_policy: RetryPolicySettings,
-    #[serde(default)]
-    pub observability_enabled: bool,
-    #[serde(default)]
-    pub otel_enabled: bool,
-    #[serde(default)]
-    pub transfer_direction: TransferDirection,
-    #[serde(default)]
-    pub provider: String,
-    #[serde(default)]
-    pub api_base_url: String,
 }

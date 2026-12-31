@@ -2,13 +2,16 @@
 
 HTTP **session** protocol kit (tier 2a). Crate name on crates.io workspace: **`http-kit`**; library import: **`http`**.
 
-The crate root re-exports transport policy and the HTTP client (`use http::{HttpClient, IntegrationError, …}`). Source layout matches blueprint layers:
+Layers match the blueprint split between **transport** (retries, limits, errors) and **client** (operations, list pagination, reqwest factory). Public API stays flat (`use http::{HttpClient, TransferDirection, …}`).
 
 ```text
 src/
-├── transport/    # errors, retry, circuit, rate limits, gates, settings, direction
-├── client/       # reqwest blocking/async factory + request pipeline
-├── pagination/   # cursor, offset, page_token, link header
+├── transport/       # timeouts, retry, circuit, rate limits, gates (no transfer direction)
+├── client/
+│   ├── operation/   # TransferDirection
+│   ├── pagination/  # cursor, offset, page_token, link header
+│   ├── settings.rs  # BaseIntegrationSettings
+│   └── mod.rs       # HttpClient, build_*_client, auth
 └── lib.rs
 ```
 

@@ -1,7 +1,6 @@
 //! Session transport policy: errors, retries, limits, circuit breaking, write gates.
 
 mod circuit;
-mod direction;
 mod errors;
 mod gates;
 mod hooks;
@@ -12,7 +11,6 @@ mod route_interval;
 mod settings;
 
 pub use circuit::{CircuitPhase, CircuitState};
-pub use direction::TransferDirection;
 pub use errors::{
     classify_response, refused_before_send_error, ClassifyInput, IntegrationError,
     IntegrationErrorKind, WriteRefusedError,
@@ -27,4 +25,4 @@ pub use rate_limit::{
 };
 pub use retry::{evaluate_retry, parse_retry_after, RetryDecision, RetryPolicy, run_with_retry};
 pub use route_interval::RouteIntervalLimiter;
-pub use settings::{BaseIntegrationSettings, RetryPolicySettings, TransportSettings, TrustStore};
+pub use settings::{RetryPolicySettings, TransportSettings, TrustStore};

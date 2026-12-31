@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 
-use http::transport::{
+use http::{
     CursorPaginator, LinkHeaderPaginator, OffsetPaginator, PageTokenPaginator,
 };
 use serde_json::Value;

@@ -1,4 +1,4 @@
-use http::transport::{
+use http::{
     BaseIntegrationSettings, HttpClient, IntegrationErrorKind, RetryPolicySettings, TransportSettings,
 };
 use wiremock::matchers::{method, path};

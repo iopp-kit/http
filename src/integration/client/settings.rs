@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use super::operation::TransferDirection;
+use kernel::TransferDirection;
 use crate::transport::{RetryPolicySettings, TransportSettings};
 
 /// Session client profile: peer endpoint metadata, operation direction, and transport policy.

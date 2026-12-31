@@ -5,9 +5,11 @@ pub mod transport;
 
 pub use integration::client::{
     build_async_client, build_blocking_client, redact_headers, AsyncHttpClient, BaseIntegrationSettings,
-    BearerTokenAuth, CursorPaginator, HttpClient, LinkHeaderPaginator, OffsetPaginator,
-    PageTokenPaginator, PaginatedListConfig, PaginationStrategy, RefreshableAuth,
-    SingleFlightRefresh, TransferDirection,
+    BearerTokenAuth, HttpClient, RefreshableAuth, SingleFlightRefresh,
+};
+pub use kernel::{
+    CursorPaginator, LinkHeaderPaginator, OffsetPaginator, PageTokenPaginator, PaginatedListConfig,
+    PaginationStrategy, TransferDirection,
 };
 pub use transport::{
     classify_response, make_idempotency_key, CallableWriteGate, CircuitPhase, CircuitState,

@@ -1,16 +1,9 @@
-//! Outbound HTTP client: operations, list pagination, factory, and request execution.
+//! HTTP session client factory and request execution (reqwest).
 
 mod auth;
-pub mod operation;
-pub mod pagination;
 mod settings;
 
 pub use auth::{BearerTokenAuth, RefreshableAuth, SingleFlightRefresh};
-pub use operation::TransferDirection;
-pub use pagination::{
-    CursorPaginator, LinkHeaderPaginator, OffsetPaginator, PageTokenPaginator, PaginatedListConfig,
-    PaginationStrategy,
-};
 pub use settings::BaseIntegrationSettings;
 
 use std::collections::HashMap;

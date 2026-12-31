@@ -1,3 +1,9 @@
+//! Outbound HTTP client factory and request execution (bundled session profile).
+
+mod auth;
+
+pub use auth::{BearerTokenAuth, RefreshableAuth, SingleFlightRefresh};
+
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
@@ -6,13 +12,13 @@ use reqwest::blocking::Client as BlockingClient;
 use reqwest::Client as AsyncClient;
 use serde_json::Value;
 
-use super::circuit::CircuitState;
-use super::errors::{ClassifyInput, IntegrationError, IntegrationErrorKind};
-use super::hooks::{classify_response_with_hooks, ResponseClassifier, WriteGate};
-use super::rate_limit::{local_rate_limited_error, provider_rate_limited_error, RateLimitBucket};
-use super::retry::{evaluate_retry, RetryPolicy};
-use super::route_interval::RouteIntervalLimiter;
-use super::settings::{BaseIntegrationSettings, TransportSettings, TrustStore};
+use crate::transport::{
+    classify_response_with_hooks, local_rate_limited_error, provider_rate_limited_error,
+    BaseIntegrationSettings, CircuitState, ClassifyInput, IntegrationError, IntegrationErrorKind,
+    RateLimitBucket, ResponseClassifier, RetryPolicy, RouteIntervalLimiter, TransportSettings,
+    TrustStore, WriteGate,
+};
+use crate::transport::evaluate_retry;
 
 const REDACTED_HEADERS: [&str; 3] = ["authorization", "proxy-authorization", "x-api-key"];
 
@@ -144,13 +150,12 @@ impl HttpClient {
         let body_bytes = response.bytes().map_err(map_request_error)?;
         let body_json: Option<Value> = serde_json::from_slice(&body_bytes).ok();
 
-        {
-            let classify_input = ClassifyInput {
-                status,
-                headers: &headers,
-                body_json: body_json.clone(),
-            };
-            let mut err = classify_response_with_hooks(classify_input, self.classifier.as_deref())
+        let classify_input = ClassifyInput {
+            status,
+            headers: &headers,
+            body_json: body_json.clone(),
+        };
+        let mut err = classify_response_with_hooks(classify_input, self.classifier.as_deref())
             .unwrap_or_else(|| IntegrationError {
                 kind: IntegrationErrorKind::Permanent,
                 message: format!("HTTP {status}"),
@@ -160,19 +165,18 @@ impl HttpClient {
                 retryable_override: Some(false),
             });
 
-            if err.kind == IntegrationErrorKind::RateLimited {
-                err = provider_rate_limited_error(err.retry_after_s);
-                err.http_status = Some(status);
-            }
-
-            {
-                let mut circuits = self.circuits.lock().expect("circuits");
-                if let Some(circuit) = circuits.get_mut(&host) {
-                    circuit.record_failure(Instant::now());
-                }
-            }
-            return Err(err);
+        if err.kind == IntegrationErrorKind::RateLimited {
+            err = provider_rate_limited_error(err.retry_after_s);
+            err.http_status = Some(status);
         }
+
+        {
+            let mut circuits = self.circuits.lock().expect("circuits");
+            if let Some(circuit) = circuits.get_mut(&host) {
+                circuit.record_failure(Instant::now());
+            }
+        }
+        Err(err)
     }
 }
 

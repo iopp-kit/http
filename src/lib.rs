@@ -1,9 +1,9 @@
 //! HTTP session protocol kit.
 
-pub mod client;
+pub mod integration;
 pub mod transport;
 
-pub use client::{
+pub use integration::client::{
     build_async_client, build_blocking_client, redact_headers, AsyncHttpClient, BaseIntegrationSettings,
     BearerTokenAuth, CursorPaginator, HttpClient, LinkHeaderPaginator, OffsetPaginator,
     PageTokenPaginator, PaginatedListConfig, PaginationStrategy, RefreshableAuth,
